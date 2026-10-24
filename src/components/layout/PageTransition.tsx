@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode } from 'react'
+import { ReactNode, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { usePathname } from 'next/navigation'
 import { EASE_OUT, EASE_EXPO } from '@/lib/motion/easing'
@@ -44,7 +44,19 @@ export function PageTransition({ children }: PageTransitionProps) {
   const reducedMotion = useReducedMotion()
   const [edge, glow] = accentFor(pathname)
 
+  // The first paint belongs to the boot sequence / title screen. Playing the
+  // shutter and fade there too ran them hidden under the boot overlay (or, with
+  // JS slow, left a black panel over server-rendered content), so the page
+  // appeared already finished. Transitions only start once the user navigates.
+  const initialPath = useRef(pathname)
+  const navigated = useRef(false)
+  if (pathname !== initialPath.current) navigated.current = true
+
   if (reducedMotion) {
+    return <div style={{ position: 'relative', minHeight: '100vh' }}>{children}</div>
+  }
+
+  if (!navigated.current) {
     return <div style={{ position: 'relative', minHeight: '100vh' }}>{children}</div>
   }
 
