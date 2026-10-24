@@ -28,6 +28,8 @@ export interface Event {
   game_type: GameType
   recording_url?: string  // YouTube or Drive link — present for workshops/screenings
   poster_url?: string     // Poster/screenshot; absent → generated cover art
+  /** True when the event has an open registration form on the site itself. */
+  on_site_registration?: boolean
 }
 
 export interface LeaderboardEntry {

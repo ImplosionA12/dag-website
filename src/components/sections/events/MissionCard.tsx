@@ -91,7 +91,9 @@ export function MissionCard({ event, index }: MissionCardProps) {
 
         {/* Action */}
         <div className="flex md:justify-end">
-          {isOpen && event.register_url ? (
+          {isOpen && event.on_site_registration ? (
+            <GhostButton href={`/events/${eventSlug(event)}#register`}>REGISTER</GhostButton>
+          ) : isOpen && event.register_url ? (
             <GhostButton href={event.register_url}>DEPLOY</GhostButton>
           ) : (
             <GhostButton href={`/events/${eventSlug(event)}`}>BRIEF</GhostButton>

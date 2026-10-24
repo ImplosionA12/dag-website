@@ -85,6 +85,13 @@ supabase/              schema.sql → audit.sql → seed.sql (run in that order)
   `audit.changes`. Undo with `audit.undo_last(n)` / `audit.undo_since(ts)` in the SQL editor.
   Any new club table must be added to the trigger list there. All FKs are DEFERRABLE so undo
   can restore children before parents.
+- **Registrations are taken on the site.** `registration_forms` + `form_fields` define a form per event
+  (and `join` for the club); `registrations` holds the sign-ups. The form is data, so a new event
+  form is rows in Studio, not a deploy. Name and email are built in; extra answers live in
+  `registrations.answers`. The database validates every answer (`validate_registration` in
+  `schema.sql`) because the anon key can post directly. The anon key can INSERT a registration and
+  nothing else: it has no select grant, so registrations never reach the site, the API, or the
+  public repo. `export-seed.mjs` exports form definitions only. Never add registrations to the seed.
 - Juniors work directly on live data and push to `master`; `CONTRIBUTING.md` is their guide.
   `contributors` table feeds the About page crew credits.
 - Legacy path (still supported per feed): Google Sheet → CSV export URL → API route

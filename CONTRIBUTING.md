@@ -38,6 +38,8 @@ The tables:
 - `members`: the roster. `position` sets the display order.
 - `contributors`: the "Built by the club" credits on the About page. **Add yourself here
   once your first change is live.**
+- `registration_forms`, `form_fields`, `registrations`: sign-ups taken on the site itself.
+  See [Registration forms](#registration-forms) below.
 
 The database refuses values it doesn't allow (say, a `game_type` of `valorant` in lowercase).
 If a save fails, read the error. It'll name the column that's wrong.
@@ -106,6 +108,57 @@ Read `CLAUDE.md` before your first code change. The rules people break most ofte
   belongs in a Supabase table.
 - Components in `src/components/ui/` must not import GSAP, Three.js or Lenis. The tests run
   them without a browser.
+
+---
+
+## Registration forms
+
+People can register for an event, or join the club, on the site itself. Every event wants
+different details, so each form is built from rows, not code: you add a form and its fields in
+Studio, and the page shows it within about a minute.
+
+### Make a form for an event
+
+1. **Table Editor → `registration_forms` → Insert row.**
+   - `id`: a short lowercase name with dashes, e.g. `ignis-s2`.
+   - `event_id`: the event's `id` from the `events` table. This is what ties the form to the
+     event page. Leave it empty only for the club's join form (`id` = `join`).
+   - `title`: the heading above the form, e.g. `Squad registration`.
+   - `intro`: optional one or two sentences.
+   - `status`: `open`. Set it to `closed` to stop taking sign-ups.
+   - `capacity`: optional. Once this many people have registered, the form refuses more.
+2. **Table Editor → `form_fields` → Insert row**, one per question:
+   - `form_id`: the form's `id`.
+   - `key`: a lowercase machine name, e.g. `player_id`. Not `name` or `email`: those are always asked.
+   - `label`: what the person sees, e.g. `BGMI player ID`.
+   - `kind`: `text`, `textarea`, `number`, `tel`, `email`, `select` or `checkbox`.
+   - `required`: tick it if the question must be answered. A required `checkbox` must be ticked.
+   - `options`: for a `select`, the choices, e.g. `{"IGL","Fragger","Support"}`.
+   - `help`: optional small print under the question.
+   - `position`: the order. Lowest first.
+3. Open the event page. The event must have `status` = `open`, or the form stays hidden.
+
+Name and email are on every form already. The email is also what stops the same person
+registering twice for the same form.
+
+An event with a form shows **REGISTER** on its card and page. An event with no form but a
+`register_url` still shows the old Google Form button, so nothing existing changes.
+
+### See who registered
+
+Table Editor → **`registrations`**. Filter on `form_id`. Each person's extra answers are in the
+`answers` column. To export: **⋯ → Export to CSV**.
+
+**These are real people's names, emails and phone numbers.** Keep them in Studio.
+Do not paste them into the repo, a public sheet, a screenshot or a group chat, and do not
+share your Studio login. The site itself can add a registration but can never read one back.
+
+### Close or fix things
+
+- Stop sign-ups: set the form's `status` to `closed`.
+- A field is wrong: edit the `form_fields` row. People who already registered keep their old answers.
+- Remove someone: delete their row in `registrations`. `audit.undo_last(1)` brings it back.
+- You cannot delete a form that has registrations. That is deliberate. Close it instead.
 
 ---
 

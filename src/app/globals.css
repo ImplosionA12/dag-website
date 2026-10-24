@@ -50,6 +50,8 @@
   --text-hi:  #F2EEF8;
   --text-mid: #B3ACC0;
   --text-lo:  #837D92;
+  /* Form errors only. Never gold, and never decorative. */
+  --alert:    #FF5C7A;
 
   /* ── Zone theming — pages override via [data-zone] ────────────────────── */
   --zone-accent: var(--violet-300);
@@ -418,6 +420,46 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .vote-option:active:not(:disabled) {
     transform: none;
+  }
+}
+
+/* Registration form controls. Square, hairline, and they take the zone accent on focus. */
+.field-input {
+  width: 100%;
+  background: var(--surface-1);
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+  color: var(--text-hi);
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.95rem;
+  padding: 0.8rem 0.9rem;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.field-input::placeholder {
+  color: var(--text-lo);
+}
+
+.field-input:hover {
+  border-color: var(--text-lo);
+}
+
+.field-input:focus-visible {
+  outline: none;
+  border-color: var(--zone-accent);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--zone-accent);
+}
+
+.field-input[aria-invalid='true'] {
+  border-color: var(--alert);
+}
+
+@media (pointer: fine) {
+  /* The custom cursor hides the native one everywhere; a text field needs its I-beam back. */
+  input.field-input,
+  textarea.field-input {
+    cursor: text;
   }
 }
 

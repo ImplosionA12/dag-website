@@ -1,7 +1,7 @@
 'use client'
 
 import { useEvents } from '@/hooks/useEvents'
-import { getNextEvent, daysRemaining, formatDate, seasonTag, GAME_COLORS } from '@/lib/utils'
+import { getNextEvent, daysRemaining, eventSlug, formatDate, seasonTag, GAME_COLORS } from '@/lib/utils'
 import { HudFrame } from '@/components/ui/HudFrame'
 import { HudLabel } from '@/components/ui/HudLabel'
 import { GameBadge } from '@/components/ui/GameBadge'
@@ -71,8 +71,13 @@ export function NextEventSpotlight() {
                   </p>
 
                   <div className="flex flex-wrap items-center gap-5">
-                    {nextEvent.status === 'open' && nextEvent.register_url && (
-                      <GhostButton href={nextEvent.register_url}>REGISTER NOW</GhostButton>
+                    {nextEvent.status === 'open' && nextEvent.on_site_registration ? (
+                      <GhostButton href={`/events/${eventSlug(nextEvent)}#register`}>REGISTER NOW</GhostButton>
+                    ) : (
+                      nextEvent.status === 'open' &&
+                      nextEvent.register_url && (
+                        <GhostButton href={nextEvent.register_url}>REGISTER NOW</GhostButton>
+                      )
                     )}
                     <span className="type-hud" style={{ color: 'var(--text-mid)' }}>
                       {formatDate(nextEvent.date)}

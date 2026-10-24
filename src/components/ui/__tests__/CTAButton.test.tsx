@@ -14,6 +14,26 @@ describe('CTAButton', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
+  it('can submit a form, and is inert while disabled', () => {
+    const onSubmit = jest.fn((e: React.FormEvent) => e.preventDefault())
+    const { rerender } = render(
+      <form onSubmit={onSubmit}>
+        <CTAButton type="submit">SEND</CTAButton>
+      </form>
+    )
+    fireEvent.click(screen.getByRole('button'))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <form onSubmit={onSubmit}>
+        <CTAButton type="submit" disabled>
+          SEND
+        </CTAButton>
+      </form>
+    )
+    expect(screen.getByRole('button')).toBeDisabled()
+  })
+
   it('renders an internal href as a link', () => {
     render(<CTAButton href="/events">EVENTS</CTAButton>)
     const link = screen.getByRole('link')

@@ -3,7 +3,6 @@
 import { SectionReveal } from '@/components/ui/SectionReveal'
 import { HudLabel } from '@/components/ui/HudLabel'
 import { CTAButton } from '@/components/ui/CTAButton'
-import { DATA_CONFIG } from '@/config/data'
 
 /**
  * Closing scene — the gold moment of the home page.
@@ -48,7 +47,7 @@ export function JoinCTA() {
             DAG is more than a club — it is a competitive stage and a creative studio.
             Whether you grind ranked or build worlds frame by frame, there is a wing for you.
           </p>
-          <CTAButton href={DATA_CONFIG.forms.joinUs || '#'} size="lg">
+          <CTAButton href="/join" size="lg">
             JOIN THE CLUB
           </CTAButton>
         </SectionReveal>

@@ -6,7 +6,6 @@ import { HudLabel } from '@/components/ui/HudLabel'
 import { SectionReveal } from '@/components/ui/SectionReveal'
 import { DisplayHeading } from '@/components/ui/DisplayHeading'
 import { CTAButton } from '@/components/ui/CTAButton'
-import { DATA_CONFIG } from '@/config/data'
 import { seasonTag } from '@/lib/utils'
 
 const GAMES: GameType[] = ['FF', 'BGMI', 'Valorant', 'Anime']
@@ -194,7 +193,7 @@ export function Manifesto({ contributors = [] }: ManifestoProps) {
             the form takes two minutes.
           </p>
           <div className="flex flex-wrap items-center gap-6">
-            <CTAButton href={DATA_CONFIG.forms.joinUs || '#'} size="lg">
+            <CTAButton href="/join" size="lg">
               JOIN THE CLUB
             </CTAButton>
             <HudLabel>RECRUITMENT // SZN {seasonTag()}</HudLabel>

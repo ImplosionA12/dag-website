@@ -151,7 +151,7 @@ export function HomeHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: DUR.base, delay: 1.05, ease: EASE_EXPO }}
         >
-          <CTAButton href={DATA_CONFIG.forms.joinUs || '#'} size="lg" pulse>
+          <CTAButton href="/join" size="lg" pulse>
             JOIN THE CLUB
           </CTAButton>
           <GhostButton href="/events" size="lg">

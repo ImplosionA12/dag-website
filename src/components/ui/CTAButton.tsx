@@ -7,6 +7,9 @@ interface CTAButtonProps {
   children: React.ReactNode
   href?: string
   onClick?: () => void
+  /** 'submit' lets the button send the form it sits in; defaults to a plain button. */
+  type?: 'button' | 'submit'
+  disabled?: boolean
   size?: 'md' | 'lg'
   /** Gold pulse glow — reserve for the single most important CTA on a page */
   pulse?: boolean
@@ -23,6 +26,8 @@ export function CTAButton({
   children,
   href,
   onClick,
+  type = 'button',
+  disabled = false,
   size = 'md',
   pulse = false,
   className = '',
@@ -68,7 +73,14 @@ export function CTAButton({
   }
 
   return (
-    <button type="button" onClick={onClick} data-magnetic className={sharedClass} style={{ border: 'none', background: 'transparent' }}>
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      data-magnetic
+      className={clsx(sharedClass, disabled && 'opacity-60 pointer-events-none')}
+      style={{ border: 'none', background: 'transparent' }}
+    >
       {inner}
     </button>
   )

@@ -20,7 +20,11 @@
 --   * Studio edits all run as the same database role, so `actor` says "postgres" for every
 --     maintainer. The history says what and when, not who.
 --   * Vote inserts are not recorded (they are public and constant); vote deletes are, so a
---     cascade from a deleted poll can be undone.
+--     cascade from a deleted poll can be undone. Registrations follow the same rule: new
+--     sign-ups are not logged, but editing or deleting one is.
+--   * The history holds full rows, so it holds the name, email and phone of anyone whose
+--     registration was edited or deleted. audit is not reachable from the site, but treat the
+--     SQL editor with the same care as the registrations table itself.
 --   * Schema changes (ALTER/DROP TABLE) are not covered. For those, restore from
 --     schema.sql + seed.sql, which the nightly backup keeps current.
 --   * audit is not an exposed API schema and grants nothing to anon/authenticated: the site
@@ -74,7 +78,8 @@ declare
   t text;
 begin
   foreach t in array array['events', 'leaderboards', 'hall_of_fame', 'members',
-                           'polls', 'poll_options', 'contributors']
+                           'polls', 'poll_options', 'contributors',
+                           'registration_forms', 'form_fields']
   loop
     execute format('drop trigger if exists audit_changes on public.%I', t);
     execute format(
@@ -84,6 +89,12 @@ begin
 
   drop trigger if exists audit_changes on public.poll_votes;
   create trigger audit_changes after delete on public.poll_votes
+    for each row execute function audit.record();
+
+  -- Like votes, registration inserts are public and constant, so they are not recorded; the
+  -- edits and deletes a maintainer makes are, so a registration removed by mistake comes back.
+  drop trigger if exists audit_changes on public.registrations;
+  create trigger audit_changes after update or delete on public.registrations
     for each row execute function audit.record();
 end $$;
 
@@ -120,6 +131,8 @@ create or replace view audit.recent as
         when 'hall_of_fame' then 'player_name'
         when 'polls'        then 'title'
         when 'poll_options' then 'label'
+        when 'registration_forms' then 'title'
+        when 'form_fields'  then 'label'
         else 'name'
       end, 'id')                    as label,
     old_row,

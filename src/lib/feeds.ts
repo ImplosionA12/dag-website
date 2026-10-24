@@ -5,6 +5,7 @@ import { getSupabase, usesSupabase, REVALIDATE_SECONDS, POLLS_REVALIDATE_SECONDS
 import { Event, EventStatus, EventType, GameType, HallOfFameEntry, HoFCategory, LeaderboardEntry } from '@/types'
 import { Poll, PollStatus, PollType } from '@/types/polls'
 import { Contributor, Member } from '@/types'
+import { FieldKind, FormField, RegistrationFormDef } from '@/types/registration'
 
 /**
  * Server-side sheet feeds.
@@ -87,7 +88,7 @@ export function rowToEvent(row: Record<string, string>): Event | null {
 async function fetchEventsFromSupabase(): Promise<Event[]> {
   const { data, error } = await getSupabase()!
     .from('events')
-    .select('id, event_name, date, description, season, status, event_type, register_url, game_type, recording_url, poster_url')
+    .select('id, event_name, date, description, season, status, event_type, register_url, game_type, recording_url, poster_url, registration_forms(status)')
     .order('date', { ascending: false })
 
   if (error) throw new Error(`[feeds/events] Supabase: ${error.message}`)
@@ -95,9 +96,18 @@ async function fetchEventsFromSupabase(): Promise<Event[]> {
   // Reuses rowToEvent so both sources land on identical objects — the column names match the
   // sheet headers on purpose, so validation and defaulting cannot drift between the two.
   return (data ?? [])
-    .map(row => rowToEvent(Object.fromEntries(
-      Object.entries(row).map(([k, v]) => [k, v == null ? '' : String(v)])
-    )))
+    .map(({ registration_forms, ...row }) => {
+      const event = rowToEvent(Object.fromEntries(
+        Object.entries(row).map(([k, v]) => [k, v == null ? '' : String(v)])
+      ))
+      if (!event) return null
+      // event_id is unique on registration_forms, so the embed is one row or none; accept an
+      // array too in case PostgREST ever reports the relationship as to-many.
+      const form = Array.isArray(registration_forms) ? registration_forms[0] : registration_forms
+      return form?.status === 'open' && event.status === 'open'
+        ? { ...event, on_site_registration: true }
+        : event
+    })
     .filter((e): e is Event => e !== null)
 }
 
@@ -361,4 +371,73 @@ export async function fetchContributorsFeed(): Promise<Contributor[] | null> {
     // Stored as a bare username; tolerate someone pasting "@name" or a full profile URL.
     github:       row.github?.replace(/^.*github\.com\//i, '').replace(/^@/, '').replace(/\/+$/, '') || undefined,
   }))
+}
+
+// ─── Registration forms ──────────────────────────────────────────────────────
+
+const FIELD_KINDS: FieldKind[] = ['text', 'textarea', 'number', 'tel', 'email', 'select', 'checkbox']
+
+/**
+ * A form is one row in registration_forms plus its form_fields. Supabase-only, like the
+ * roster: there is no sheet behind it and never was.
+ *
+ * A field of an unknown kind or a select with no choices is dropped rather than rendered
+ * broken. The database refuses both on insert, so this only matters if the constraint was
+ * loosened by hand.
+ */
+export function rowToRegistrationForm(row: Record<string, unknown>): RegistrationFormDef | null {
+  if (!row.id || !row.title) return null
+
+  const fields = (Array.isArray(row.form_fields) ? row.form_fields : [])
+    .map((f: Record<string, unknown>): FormField | null => {
+      const kind = f.kind as FieldKind
+      const options = Array.isArray(f.options) ? f.options.map(String) : []
+      if (!f.key || !f.label || !FIELD_KINDS.includes(kind)) return null
+      if (kind === 'select' && options.length === 0) return null
+      return {
+        key:      String(f.key),
+        label:    String(f.label),
+        kind,
+        required: f.required !== false,
+        options:  kind === 'select' ? options : [],
+        help:     f.help ? String(f.help) : undefined,
+      }
+    })
+    .filter((f): f is FormField => f !== null)
+
+  return {
+    id:     String(row.id),
+    title:  String(row.title),
+    intro:  row.intro ? String(row.intro) : '',
+    status: row.status === 'open' ? 'open' : 'closed',
+    fields,
+  }
+}
+
+/**
+ * Look a form up by its own id ('join') or by the event it belongs to. Null means there is no
+ * form, or Supabase is not configured; a failing query throws, so a page never caches "no
+ * form" because the database blinked.
+ */
+export async function fetchRegistrationForm(
+  by: { formId: string } | { eventId: string }
+): Promise<RegistrationFormDef | null> {
+  const supabase = getSupabase()
+  if (!supabase) {
+    debug.warn('[feeds/registration] Supabase not configured')
+    return null
+  }
+
+  const query = supabase
+    .from('registration_forms')
+    .select('id, title, intro, status, form_fields(key, label, kind, required, options, help, position)')
+    .order('position', { referencedTable: 'form_fields', ascending: true })
+
+  const { data, error } = await ('formId' in by
+    ? query.eq('id', by.formId)
+    : query.eq('event_id', by.eventId)
+  ).maybeSingle()
+
+  if (error) throw new Error(`[feeds/registration] Supabase: ${error.message}`)
+  return data ? rowToRegistrationForm(data) : null
 }

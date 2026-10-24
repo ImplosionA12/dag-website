@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { fetchEventsFeed, fetchLeaderboardsFeed } from '@/lib/feeds'
+import { fetchEventsFeed, fetchLeaderboardsFeed, fetchRegistrationForm } from '@/lib/feeds'
 import {
   eventSlug,
   findEventBySlug,
@@ -23,6 +23,7 @@ import { CTAButton } from '@/components/ui/CTAButton'
 import { GhostButton } from '@/components/ui/GhostButton'
 import { MissionCountdown } from '@/components/sections/events/MissionCountdown'
 import { MissionStandings } from '@/components/sections/events/MissionStandings'
+import { RegistrationForm } from '@/components/sections/register/RegistrationForm'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://yourdomain.com'
 
@@ -100,6 +101,12 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
   const entries = await fetchLeaderboardsFeed()
   const standings = entries ? standingsForEvent(entries, event) : []
 
+  // The on-site form, when maintainers have built one for this event. Only an open event takes
+  // registrations, so a closed one never asks the database. A failing query propagates for the
+  // same reason as above: better the last good page than a cached page with the form missing.
+  const form = event.status === 'open' ? await fetchRegistrationForm({ eventId: event.id }) : null
+  const registrationForm = form && form.status === 'open' ? form : null
+
   const accent = GAME_COLORS[event.game_type]
   const isCompleted = event.status === 'completed'
   const isOpen = event.status === 'open'
@@ -126,8 +133,15 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
             eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
             organizer: { '@type': 'Organization', name: 'DAG', url: SITE_URL },
             url: `${SITE_URL}/events/${eventSlug(event)}`,
-            ...(isOpen && event.register_url
-              ? { offers: { '@type': 'Offer', url: event.register_url } }
+            ...(isOpen && (registrationForm || event.register_url)
+              ? {
+                  offers: {
+                    '@type': 'Offer',
+                    url: registrationForm
+                      ? `${SITE_URL}/events/${eventSlug(event)}#register`
+                      : event.register_url,
+                  },
+                }
               : {}),
           }),
         }}
@@ -195,7 +209,14 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
               )}
 
               <div className="flex flex-wrap items-center gap-4 mt-9">
-                {isOpen && event.register_url && <CTAButton href={event.register_url}>DEPLOY</CTAButton>}
+                {registrationForm ? (
+                  <>
+                    <CTAButton href="#register">REGISTER</CTAButton>
+                    {event.register_url && <GhostButton href={event.register_url}>GOOGLE FORM</GhostButton>}
+                  </>
+                ) : (
+                  isOpen && event.register_url && <CTAButton href={event.register_url}>DEPLOY</CTAButton>
+                )}
                 {event.recording_url && (
                   <GhostButton href={event.recording_url}>WATCH RECORDING</GhostButton>
                 )}
@@ -207,6 +228,20 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
               </div>
             </div>
           </HudFrame>
+
+          {registrationForm && (
+            <section id="register" aria-labelledby="register-heading" className="mb-14 scroll-mt-28">
+              <h2 id="register-heading" className="type-h3 mb-3" style={{ color: 'var(--text-hi)' }}>
+                {registrationForm.title.toUpperCase()}
+              </h2>
+              {registrationForm.intro && (
+                <p className="type-body mb-8 max-w-2xl" style={{ color: 'var(--text-mid)' }}>
+                  {registrationForm.intro}
+                </p>
+              )}
+              <RegistrationForm form={registrationForm} />
+            </section>
+          )}
 
           <section aria-labelledby="standings-heading">
             <h2 id="standings-heading" className="type-h3 mb-5" style={{ color: 'var(--text-hi)' }}>

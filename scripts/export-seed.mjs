@@ -10,6 +10,10 @@
  * deliberately not exported — voter_key is readable by no role, and a tally is a snapshot of
  * an ongoing poll rather than seed data.
  *
+ * Registrations are never exported, and cannot be: the anon key has no read access to them,
+ * and seed.sql is committed to a public repository. Form definitions (registration_forms and
+ * form_fields) are exported, because they are club configuration and not personal data.
+ *
  * Usage: npm run backup
  */
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -63,7 +67,7 @@ function block(comment, columns, rows, values, conflict, updates) {
   ].join('\n')
 }
 
-const [events, leaderboards, hof, polls, options, members, contributors] = await Promise.all([
+const [events, leaderboards, hof, polls, options, members, contributors, forms, fields] = await Promise.all([
   table('events', '&order=id'),
   table('leaderboards', '&order=id'),
   table('hall_of_fame', '&order=category'),
@@ -71,6 +75,8 @@ const [events, leaderboards, hof, polls, options, members, contributors] = await
   table('poll_options', '&order=poll_id,position'),
   table('members', '&order=position'),
   table('contributors', '&order=position'),
+  table('registration_forms', '&order=id'),
+  table('form_fields', '&order=form_id,position'),
 ])
 
 const out = [
@@ -84,8 +90,7 @@ const out = [
   block('events', { table: 'events', list: 'id, event_name, date, description, season, status, event_type, register_url, game_type, recording_url, poster_url' }, events,
     e => `  (${[nullable(e.id), text(e.event_name), nullable(e.date), text(e.description), text(e.season), text(e.status), text(e.event_type), text(e.register_url), text(e.game_type), nullable(e.recording_url), nullable(e.poster_url)].join(', ')})`,
     'id',
-    'event_name = excluded.event_name, date = excluded.date, description = excluded.description,\n  season = excluded.season, status = excluded.status, event_type = excluded.event_type,\n  register_url = excluded.register_url, game_type = excluded.game_type, recording_url = excluded.recording_url,
-  poster_url = excluded.poster_url'),
+    'event_name = excluded.event_name, date = excluded.date, description = excluded.description,\n  season = excluded.season, status = excluded.status, event_type = excluded.event_type,\n  register_url = excluded.register_url, game_type = excluded.game_type, recording_url = excluded.recording_url,\n  poster_url = excluded.poster_url'),
 
   block('leaderboard rows', { table: 'leaderboards', list: 'id, event_name, season, rank, player_name, points, game_type, team_name' }, leaderboards,
     r => `  (${[nullable(r.id), text(r.event_name), text(r.season), r.rank, text(r.player_name), r.points, text(r.game_type), nullable(r.team_name)].join(', ')})`,
@@ -110,12 +115,23 @@ const out = [
   block('members', { table: 'members', list: 'name, role, games, is_founder, is_president, note, instagram, discord, position, photo_url' }, members,
     m => `  (${[text(m.name), text(m.role), array(m.games), bool(m.is_founder), bool(m.is_president), nullable(m.note), nullable(m.instagram), nullable(m.discord), m.position ?? 0, nullable(m.photo_url)].join(', ')})`,
     'name',
-    'role = excluded.role, games = excluded.games, is_founder = excluded.is_founder,\n  is_president = excluded.is_president, note = excluded.note,\n  instagram = excluded.instagram, discord = excluded.discord, position = excluded.position,
-  photo_url = excluded.photo_url'),
+    'role = excluded.role, games = excluded.games, is_founder = excluded.is_founder,\n  is_president = excluded.is_president, note = excluded.note,\n  instagram = excluded.instagram, discord = excluded.discord, position = excluded.position,\n  photo_url = excluded.photo_url'),
+
+  // event_id references events, so this block has to stay below the events block.
+  block('registration forms', { table: 'registration_forms', list: 'id, event_id, title, intro, status, capacity' }, forms,
+    f => `  (${[nullable(f.id), nullable(f.event_id), text(f.title), text(f.intro), text(f.status), f.capacity ?? 'null'].join(', ')})`,
+    'id',
+    'event_id = excluded.event_id, title = excluded.title, intro = excluded.intro,\n  status = excluded.status, capacity = excluded.capacity'),
+
+  block('form fields', { table: 'form_fields', list: 'form_id, key, label, kind, required, options, help, position' }, fields,
+    f => `  (${[nullable(f.form_id), nullable(f.key), text(f.label), text(f.kind), bool(f.required), array(f.options), nullable(f.help), f.position ?? 0].join(', ')})`,
+    'form_id, key',
+    'label = excluded.label, kind = excluded.kind, required = excluded.required,\n  options = excluded.options, help = excluded.help, position = excluded.position'),
 ].join('\n')
 
 writeFileSync('supabase/seed.sql', out)
 console.log(
   `seed.sql written — events ${events.length}, leaderboards ${leaderboards.length}, ` +
-    `hall_of_fame ${hof.length}, polls ${polls.length}, options ${options.length}, members ${members.length}, contributors ${contributors.length}`
+    `hall_of_fame ${hof.length}, polls ${polls.length}, options ${options.length}, members ${members.length}, contributors ${contributors.length}, ` +
+    `forms ${forms.length}, form fields ${fields.length}`
 )
