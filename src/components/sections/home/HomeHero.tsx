@@ -20,7 +20,7 @@ const TitleField = dynamic(() => import('@/components/three/TitleField'), {
       aria-hidden="true"
       style={{
         background:
-          'radial-gradient(ellipse 70% 55% at 50% 45%, rgba(123,47,190,0.14) 0%, transparent 60%)',
+          'radial-gradient(ellipse 70% 55% at 50% 45%, rgba(123,47,190,0.3) 0%, transparent 60%)',
       }}
     />
   ),
@@ -60,8 +60,8 @@ export function HomeHero() {
           aria-hidden="true"
           style={{
             background: `
-              radial-gradient(ellipse 80% 60% at 50% 40%, rgba(123,47,190,0.18) 0%, transparent 60%),
-              radial-gradient(ellipse 40% 30% at 70% 70%, rgba(74,26,122,0.25) 0%, transparent 70%)
+              radial-gradient(ellipse 90% 65% at 50% 40%, rgba(123,47,190,0.34) 0%, transparent 65%),
+              radial-gradient(ellipse 55% 40% at 70% 72%, rgba(98,36,160,0.4) 0%, transparent 70%)
             `,
           }}
         />
@@ -75,8 +75,8 @@ export function HomeHero() {
         aria-hidden="true"
         style={{
           background: `
-            linear-gradient(90deg, rgba(5,4,8,0.78) 0%, rgba(5,4,8,0.45) 38%, transparent 68%),
-            radial-gradient(ellipse 110% 95% at 50% 50%, transparent 35%, rgba(5,4,8,0.9) 100%)
+            linear-gradient(90deg, rgba(5,4,8,0.55) 0%, rgba(5,4,8,0.25) 38%, transparent 68%),
+            radial-gradient(ellipse 110% 95% at 50% 50%, transparent 50%, rgba(5,4,8,0.6) 100%)
           `,
         }}
       />

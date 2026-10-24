@@ -26,7 +26,18 @@ interface ZoneHeroProps {
 export function ZoneHero({ eyebrow, lines, copy, accent, outlineLines = [] }: ZoneHeroProps) {
   return (
     <header className="relative px-gutter pt-16 pb-14 md:pt-24 md:pb-20 overflow-hidden">
-      <div className="max-w-7xl mx-auto">
+      {/* Zone backdrop — a pool of the zone's accent light so the void has depth */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: `
+            radial-gradient(ellipse 70% 80% at 22% 35%, color-mix(in srgb, ${accent ?? 'var(--zone-accent)'} 22%, transparent) 0%, transparent 70%),
+            radial-gradient(ellipse 50% 60% at 85% 80%, color-mix(in srgb, var(--violet-500) 18%, transparent) 0%, transparent 70%)
+          `,
+        }}
+      />
+      <div className="relative max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}

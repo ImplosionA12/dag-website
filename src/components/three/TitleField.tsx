@@ -87,7 +87,7 @@ const VERTEX_SHADER = /* glsl */ `
     // Anything larger turns the additive field into an overexposed blob.
     gl_PointSize = aSize * (1.0 + aSpark * 0.7 + infl * 1.4) * (22.0 / -mv.z);
 
-    vFade = (0.25 + 0.45 * aSeed.z) * (1.0 - uScroll * 0.85);
+    vFade = (0.5 + 0.5 * aSeed.z) * (1.0 - uScroll * 0.85);
   }
 `
 
@@ -154,7 +154,7 @@ function buildAttributes() {
     }
 
     spark[i] = Math.random() < SPARK_RATIO ? 1 : 0
-    size[i] = 0.5 + Math.random() * 1.1
+    size[i] = 0.7 + Math.random() * 1.2
     seed[i * 3] = Math.random()
     seed[i * 3 + 1] = Math.random()
     seed[i * 3 + 2] = Math.random()
@@ -344,7 +344,7 @@ export default function TitleField() {
         aria-hidden="true"
         style={{
           background:
-            'radial-gradient(ellipse 70% 55% at 50% 45%, rgba(123,47,190,0.16) 0%, transparent 60%)',
+            'radial-gradient(ellipse 70% 55% at 50% 45%, rgba(123,47,190,0.3) 0%, transparent 60%)',
         }}
       />
     )
