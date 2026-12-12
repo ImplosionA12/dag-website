@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from 'next'
-import { Big_Shoulders_Display, Chakra_Petch, Archivo } from 'next/font/google'
+import {
+  Barlow_Condensed,
+  IBM_Plex_Sans,
+  IBM_Plex_Mono,
+} from 'next/font/google'
 import './globals.css'
 import { SeasonTicker } from '@/components/layout/SeasonTicker'
 import { Navbar } from '@/components/layout/Navbar'
@@ -17,21 +21,21 @@ validateEnv()
 
 // ─── Fonts ───────────────────────────────────────────────────────────────────
 
-const bigShoulders = Big_Shoulders_Display({
+const bigShoulders = Barlow_Condensed({
   subsets: ['latin'],
   weight: ['700', '800', '900'],
   variable: '--font-display',
   display: 'swap',
 })
 
-const chakraPetch = Chakra_Petch({
+const chakraPetch = IBM_Plex_Mono({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-hud',
   display: 'swap',
 })
 
-const archivo = Archivo({
+const archivo = IBM_Plex_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-body',
