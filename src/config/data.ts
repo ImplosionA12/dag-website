@@ -10,7 +10,7 @@ export const DATA_CONFIG = {
   club: {
     name: 'DAG',
     fullName: 'Drushya Animations & Gaming',
-    tagline: 'Where Gaming Meets Animation',
+    tagline: 'Where Gaming Meets Animation and Dev',
     // S1 = academic year 2025-26 (Cyber Tournament through Blender Bootcamp).
     // S2 = 2026-27, opened by IGNIS S1 in July 2026.
     currentSeason: 'S2',

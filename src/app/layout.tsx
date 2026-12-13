@@ -86,7 +86,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'DAG — Drushya Animations & Gaming',
-    description: 'Where Gaming Meets Animation. Enter the Arena.',
+    description: 'Where Gaming Meets Animation and Deverlopment. Enter the Arena.',
     images: ['/og-image.png'],
   },
 }

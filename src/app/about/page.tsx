@@ -41,7 +41,7 @@ export default async function AboutPage() {
         eyebrow="THE LORE"
         lines={['THE DAG', 'STORY']}
         outlineLines={[1]}
-        copy="Where gaming meets animation — and why we built an arena for both."
+        copy="Where gaming meets animation and development — and why we built an arena for both."
       />
       <Manifesto contributors={contributors ?? []} />
     </div>

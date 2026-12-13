@@ -141,8 +141,7 @@ export function HomeHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: DUR.base, delay: 0.9, ease: EASE_EXPO }}
         >
-          {DATA_CONFIG.club.tagline}. Tournaments, standings, and a Hall of Fame —
-          one club, two wings, zero chill.
+          {DATA_CONFIG.club.tagline}. Tournaments, leaderboards, and a Hall of Fame — everything happening across DAG, in one place.
         </motion.p>
 
         <motion.div
